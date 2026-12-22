@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Single-colour silhouette for Android 13+ "themed icons": the system tints it with the user's wallpaper colours.
+    The check mark is cut out of the bubble (even-odd fill) so it stays readable in one colour.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M40,32 H68 A10,10 0 0 1 78,42 V60 A10,10 0 0 1 68,70 H52 L40,82 V70 A10,10 0 0 1 30,60 V42 A10,10 0 0 1 40,32 Z M41.5,51.5 L44.5,48.5 L50,54 L62,42 L65,45 L50,60 Z" />
+</vector>

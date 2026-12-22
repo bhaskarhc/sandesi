@@ -7,6 +7,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.work.ForegroundInfo
+import com.bhc.sandesi.R
 
 /** The low-key notification Android requires while expedited work runs as a foreground service. */
 internal object ProcessingNotification {
@@ -19,7 +20,7 @@ internal object ProcessingNotification {
             NotificationChannel(CHANNEL_ID, "Message processing", NotificationManager.IMPORTANCE_MIN),
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_notify_sync)
+            .setSmallIcon(R.drawable.ic_stat_sandesi)
             .setContentTitle("Processing message")
             .setOngoing(true)
             .build()

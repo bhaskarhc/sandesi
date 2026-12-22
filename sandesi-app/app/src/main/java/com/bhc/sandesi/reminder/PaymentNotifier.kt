@@ -9,6 +9,7 @@ import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.bhc.sandesi.MainActivity
+import com.bhc.sandesi.R
 import com.bhc.sandesi.domain.model.ScheduledPayment
 import com.bhc.sandesi.domain.payment.UpiLink
 import com.bhc.sandesi.util.formatRupees
@@ -37,7 +38,7 @@ class PaymentNotifier @Inject constructor(
 
     fun showDue(payment: ScheduledPayment) {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_sandesi)
             .setContentTitle("${payment.title} is due")
             .setContentText("${formatRupees(payment.amountPaise)} - tap to open")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -54,7 +55,7 @@ class PaymentNotifier @Inject constructor(
 
     fun showAutoCompleted(payment: ScheduledPayment) {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_sandesi)
             .setContentTitle("${payment.title} marked as paid")
             .setContentText("Payment of ${formatRupees(payment.amountPaise)} confirmed from your messages")
             .setAutoCancel(true)

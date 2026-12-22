@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108" role="img" aria-label="Sandesi logo">
+  <title>Sandesi</title>
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed square: this is the 512x512 Google Play icon (Play applies its own rounded mask). -->
+  <rect width="108" height="108" fill="url(#brand)"/>
+  <!-- White speech bubble = a message (sandesam) -->
+  <path fill="#FFFFFF" d="M40,32 H68 A10,10 0 0 1 78,42 V60 A10,10 0 0 1 68,70 H52 L40,82 V70 A10,10 0 0 1 30,60 V42 A10,10 0 0 1 40,32 Z"/>
+  <!-- Saffron check = a payment completed -->
+  <path fill="#F59E0B" d="M41.5,51.5 L44.5,48.5 L50,54 L62,42 L65,45 L50,60 Z"/>
+</svg>
