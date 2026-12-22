@@ -6,6 +6,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
+import com.bhc.sandesi.domain.model.IngestionSource
 import com.bhc.sandesi.sms.SmsPart
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -14,9 +15,11 @@ import javax.inject.Inject
 class IncomingSmsScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    fun enqueue(sourceId: String, message: SmsPart) {
+    /** [source] is SMS for text messages and MMS for downloaded multimedia messages. */
+    fun enqueue(sourceId: String, message: SmsPart, source: IngestionSource = IngestionSource.SMS) {
         val input = Data.Builder()
             .putString(ProcessIncomingSmsWorker.KEY_SOURCE_ID, sourceId)
+            .putString(ProcessIncomingSmsWorker.KEY_SOURCE, source.name)
             .putString(ProcessIncomingSmsWorker.KEY_SENDER, message.address)
             .putString(ProcessIncomingSmsWorker.KEY_BODY, message.body)
             .putLong(ProcessIncomingSmsWorker.KEY_TIMESTAMP, message.timestampMillis)

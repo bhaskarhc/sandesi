@@ -36,7 +36,8 @@ class ProcessIncomingSmsWorker @AssistedInject constructor(
         val body = inputData.getString(KEY_BODY) ?: return Result.failure()
         val message = RawIncomingMessage(
             sourceId = inputData.getString(KEY_SOURCE_ID) ?: return Result.failure(),
-            source = IngestionSource.SMS,
+            source = inputData.getString(KEY_SOURCE)?.let { name -> IngestionSource.entries.firstOrNull { it.name == name } }
+                ?: IngestionSource.SMS,
             sender = sender,
             subject = null,
             body = body,
@@ -62,6 +63,7 @@ class ProcessIncomingSmsWorker @AssistedInject constructor(
 
     companion object {
         const val KEY_SOURCE_ID = "source_id"
+        const val KEY_SOURCE = "source"
         const val KEY_SENDER = "sender"
         const val KEY_BODY = "body"
         const val KEY_TIMESTAMP = "timestamp"

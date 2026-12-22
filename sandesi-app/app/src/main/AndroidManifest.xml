@@ -64,6 +64,9 @@
             </intent-filter>
         </receiver>
 
+        <!-- Result of an MMS download started by MmsDeliverReceiver (system calls it back; not for other apps) -->
+        <receiver android:name=".mms.MmsDownloadedReceiver" android:exported="false" />
+
         <!-- 3. Other apps ask us to compose a message -->
         <activity
             android:name=".sms.ComposeSmsActivity"

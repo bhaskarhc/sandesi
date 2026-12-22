@@ -40,6 +40,11 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        // The MMS library logs through android.util.Log; in JVM unit tests those calls just return defaults.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 // Room writes its schema as JSON here on every build. Commit these files: they let us
@@ -75,6 +80,10 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.play.services.auth)             // Google sign-in / OAuth consent for Gmail
     implementation(libs.kotlinx.coroutines.play.services) // `await()` for Google Play Services tasks
+
+    // Open-source MMS PDU parser (Apache-2.0). We use only its parser/persister classes, so its old
+    // transitive HTTP stack is excluded; see proguard-rules.pro for the matching -dontwarn.
+    implementation(libs.smsmms) { isTransitive = false }
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
