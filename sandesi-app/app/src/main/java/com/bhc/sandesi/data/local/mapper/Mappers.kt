@@ -2,7 +2,9 @@ package com.bhc.sandesi.data.local.mapper
 
 import com.bhc.sandesi.data.local.entity.ScheduledPaymentEntity
 import com.bhc.sandesi.data.local.entity.TransactionEntity
+import com.bhc.sandesi.domain.model.AccountType
 import com.bhc.sandesi.domain.model.IngestionSource
+import com.bhc.sandesi.domain.model.SpendCategory
 import com.bhc.sandesi.domain.model.ParsedTransaction
 import com.bhc.sandesi.domain.model.PaymentStatus
 import com.bhc.sandesi.domain.model.Recurrence
@@ -44,6 +46,11 @@ fun ParsedTransaction.toEntity(fingerprint: String) = TransactionEntity(
     reference = reference,
     counterparty = counterparty,
     occurredAtMillis = occurredAtMillis,
+    bankName = bankName,
+    accountType = accountType?.name,
+    accountLast4 = accountLast4,
+    balancePaise = balancePaise,
+    category = category?.name,
 )
 
 fun TransactionEntity.toDomain() = ParsedTransaction(
@@ -54,4 +61,10 @@ fun TransactionEntity.toDomain() = ParsedTransaction(
     reference = reference,
     counterparty = counterparty,
     occurredAtMillis = occurredAtMillis,
+    bankName = bankName,
+    // `?.let` converts the stored text back to an enum only when present (old rows have null).
+    accountType = accountType?.let { AccountType.valueOf(it) },
+    accountLast4 = accountLast4,
+    balancePaise = balancePaise,
+    category = category?.let { SpendCategory.valueOf(it) },
 )

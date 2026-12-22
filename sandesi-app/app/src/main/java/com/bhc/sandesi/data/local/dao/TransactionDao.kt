@@ -15,4 +15,7 @@ interface TransactionDao {
 
     @Query("SELECT * FROM transactions ORDER BY occurredAtMillis DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<TransactionEntity>>
+
+    @Query("SELECT * FROM transactions ORDER BY occurredAtMillis DESC")
+    fun observeAll(): Flow<List<TransactionEntity>>
 }

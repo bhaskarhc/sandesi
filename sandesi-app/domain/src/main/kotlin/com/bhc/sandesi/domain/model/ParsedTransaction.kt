@@ -16,6 +16,15 @@ data class ParsedTransaction(
     /** Who was paid / who paid, when the message names them. */
     val counterparty: String?,
     val occurredAtMillis: Long,
+    // Banking details, filled in by TransactionEnricher. All optional so old data and simple rules still work.
+    val bankName: String? = null,
+    val accountType: AccountType? = null,
+    /** Last four digits of the account or card, e.g. "1234". */
+    val accountLast4: String? = null,
+    /** Balance after this transaction, when the bank shares it. */
+    val balancePaise: Long? = null,
+    /** Spend category; only set for debits. */
+    val category: SpendCategory? = null,
 ) {
     // `init` runs on construction: an invalid object can never exist.
     init {

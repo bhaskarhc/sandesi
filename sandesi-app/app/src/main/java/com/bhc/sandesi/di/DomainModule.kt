@@ -11,10 +11,12 @@ import com.bhc.sandesi.domain.parser.RuleSetSelector
 import com.bhc.sandesi.domain.payment.PaymentLifecycleListener
 import com.bhc.sandesi.domain.reminder.ReminderScheduler
 import com.bhc.sandesi.domain.repository.ScheduledPaymentRepository
+import com.bhc.sandesi.domain.repository.SmsRepository
 import com.bhc.sandesi.domain.repository.SyncStateStore
 import com.bhc.sandesi.domain.repository.TransactionRepository
 import com.bhc.sandesi.domain.usecase.CompletePaymentUseCase
 import com.bhc.sandesi.domain.usecase.DeletePaymentUseCase
+import com.bhc.sandesi.domain.usecase.ImportSmsHistoryUseCase
 import com.bhc.sandesi.domain.usecase.ProcessIncomingMessageUseCase
 import com.bhc.sandesi.domain.usecase.SchedulePaymentUseCase
 import com.bhc.sandesi.domain.usecase.UpdatePaymentUseCase
@@ -94,4 +96,12 @@ object DomainModule {
         completePayment: CompletePaymentUseCase,
         matcher: PaymentMatcher,
     ) = ProcessIncomingMessageUseCase(parser, transactions, payments, completePayment, matcher)
+
+    // Reads the existing inbox once to fill the Banking page.
+    @Provides
+    fun provideImportSmsHistory(
+        sms: SmsRepository,
+        parser: MessageParser,
+        transactions: TransactionRepository,
+    ) = ImportSmsHistoryUseCase(sms, parser, transactions)
 }

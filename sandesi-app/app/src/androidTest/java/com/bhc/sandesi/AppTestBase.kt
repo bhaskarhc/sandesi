@@ -46,7 +46,7 @@ abstract class AppTestBase {
     @Before
     fun injectTestDependencies() = hilt.inject()
 
-    /** Taps a bottom-bar tab: "inbox", "payments" or "settings". */
+    /** Taps a bottom-bar tab: "inbox", "banking" or "settings". */
     protected fun openTab(route: String) {
         compose.onNodeWithTag("tab_$route").performClick()
     }
@@ -67,15 +67,21 @@ abstract class AppTestBase {
         compose.waitUntil(timeoutMs) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isEmpty() }
     }
 
-    /** Payments tab -> Add payment button -> the empty form. */
+    /** Banking tab -> its Bills section (where scheduled payments live). */
+    protected fun openBills() {
+        openTab("banking")
+        compose.onNodeWithTag("banking_tab_BILLS").performClick()
+    }
+
+    /** Banking -> Bills -> Add payment button -> the empty form. */
     protected fun openAddPaymentForm() {
-        openTab("payments")
+        openBills()
         compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Add payment").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Add payment").performClick()
         waitForText("Title (e.g. House rent)")
     }
 
-    /** Uses the real form: Payments tab -> Add payment -> fill -> Save. Due date keeps its default (tomorrow). */
+    /** Uses the real form: Banking -> Bills -> Add payment -> fill -> Save. Due date keeps its default (tomorrow). */
     protected fun addPaymentThroughForm(title: String, amountRupees: String) {
         openAddPaymentForm()
         compose.onNodeWithText("Title (e.g. House rent)").performTextInput(title)

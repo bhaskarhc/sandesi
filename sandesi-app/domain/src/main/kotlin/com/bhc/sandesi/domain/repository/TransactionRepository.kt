@@ -12,4 +12,7 @@ interface TransactionRepository {
     suspend fun insertIfNew(transaction: ParsedTransaction, fingerprint: String): Boolean
 
     fun observeRecent(limit: Int): Flow<List<ParsedTransaction>>
+
+    /** Every stored transaction, newest first (Banking page and Insights). */
+    fun observeAll(): Flow<List<ParsedTransaction>>
 }

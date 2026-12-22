@@ -16,7 +16,7 @@ import com.bhc.sandesi.data.local.entity.TransactionEntity
  */
 @Database(
     entities = [ScheduledPaymentEntity::class, TransactionEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

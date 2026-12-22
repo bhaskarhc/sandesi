@@ -18,8 +18,8 @@ class SettingsFlowTest : AppTestBase() {
     fun bottomBarSwitchesBetweenTheThreeTabs() {
         waitForText("No messages yet")
 
-        openTab("payments")
-        waitForText("No payments yet")
+        openTab("banking")
+        waitForText("No bank accounts yet")
 
         openTab("settings")
         waitForText("Sync health")
@@ -68,8 +68,8 @@ class SettingsFlowTest : AppTestBase() {
 
     @Test
     fun selectedTabStaysHighlightedAfterNavigation() {
-        openTab("payments")
-        waitForText("No payments yet")
-        compose.onNodeWithTag("tab_payments").assertIsDisplayed()
+        openTab("banking")
+        waitForText("No bank accounts yet")
+        compose.onNodeWithTag("tab_banking").assertIsDisplayed()
     }
 }

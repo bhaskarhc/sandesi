@@ -2,6 +2,13 @@
 
 Changes made by Copilot with explicit owner approval.
 
+## 2026-12-22 (banking)
+
+- **What:** "Payments" became "Banking" with Accounts / Bills / Insights tabs. New domain code: `TransactionEnricher`, `BankRegistry`, `SpendCategorizer`, `AccountsBuilder`, `SpendInsights`, `ImportSmsHistoryUseCase`. Database v4 (migration 3->4 adds bank/account/balance/category columns to `transactions`).
+- **Why:** Owner asked for an SMS Organizer style Banking page.
+- **Files touched:** `domain/.../banking/*`, `ParsedTransaction`, parser, `ui/banking/*`, `SandesiNavHost`, `PaymentsScreen` (now the Bills tab), Room entity/DAO/mapper/migration, tests, docs.
+- **Revert:** `git revert` the commit (the migration only adds nullable columns).
+
 ## 2026-12-22 (messages tabs)
 
 - **What:** Messages screen now has 4 tabs (Personal default, Spam & promotions, Transactions, OTP) driven by a pure-Kotlin `MessageClassifier`; `SmsRepository` now exposes all messages and supports deleting (for clearing expired OTPs).

@@ -20,4 +20,7 @@ class RoomTransactionRepository @Inject constructor(
 
     override fun observeRecent(limit: Int): Flow<List<ParsedTransaction>> =
         dao.observeRecent(limit).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeAll(): Flow<List<ParsedTransaction>> =
+        dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 }

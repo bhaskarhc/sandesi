@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -59,7 +58,6 @@ import com.bhc.sandesi.ui.components.ChipKind
 import com.bhc.sandesi.ui.components.EmptyState
 import com.bhc.sandesi.ui.components.HeroCard
 import com.bhc.sandesi.ui.components.SandesiCard
-import com.bhc.sandesi.ui.components.ScreenHeader
 import com.bhc.sandesi.ui.components.SectionLabel
 import com.bhc.sandesi.ui.components.StatusChip
 import com.bhc.sandesi.util.formatRupees
@@ -70,7 +68,7 @@ import java.time.format.DateTimeFormatter
 
 private val dueFormat = DateTimeFormatter.ofPattern("dd MMM yyyy, h:mm a")
 
-/** The Payments tab: a summary hero card, then payments grouped by urgency. */
+/** The Bills tab of the Banking page (this was the whole "Payments" screen before): a summary hero card, then payments grouped by urgency. */
 @Composable
 fun PaymentsScreen(
     onAdd: () -> Unit,
@@ -93,7 +91,7 @@ fun PaymentsScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets.statusBars,
+        contentWindowInsets = WindowInsets(0), // the Banking screen above already handles the status bar
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAdd,
@@ -105,7 +103,6 @@ fun PaymentsScreen(
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { ScreenHeader("Payments") }
             item {
                 val next = overview.next
                 HeroCard(

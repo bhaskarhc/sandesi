@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChatBubble
-import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -28,16 +28,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.bhc.sandesi.ui.banking.AccountDetailScreen
+import com.bhc.sandesi.ui.banking.AccountDetailViewModel
+import com.bhc.sandesi.ui.banking.BankingScreen
 import com.bhc.sandesi.ui.compose.ComposeMessageScreen
 import com.bhc.sandesi.ui.inbox.InboxScreen
 import com.bhc.sandesi.ui.payments.AddPaymentScreen
-import com.bhc.sandesi.ui.payments.PaymentsScreen
 import com.bhc.sandesi.ui.settings.SettingsScreen
 import com.bhc.sandesi.ui.thread.ThreadScreen
 import com.bhc.sandesi.ui.thread.ThreadViewModel
 
 private const val INBOX = "inbox"
-private const val PAYMENTS = "payments"
+private const val BANKING = "banking"
+private const val ACCOUNT = "banking/account"
 private const val SETTINGS = "settings"
 private const val COMPOSE = "compose"
 private const val THREAD = "thread"
@@ -47,7 +50,7 @@ private const val EDIT_PAYMENT = "payments/{paymentId}/edit"
 /** The three main sections, shown in the bottom bar. Detail screens (thread, forms) hide the bar. */
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     MESSAGES(INBOX, "Messages", Icons.Rounded.ChatBubble),
-    PAYMENTS_TAB(PAYMENTS, "Payments", Icons.Rounded.Payments),
+    BANKING_TAB(BANKING, "Banking", Icons.Rounded.AccountBalance),
     SETTINGS_TAB(SETTINGS, "Settings", Icons.Rounded.Settings),
 }
 
@@ -102,12 +105,17 @@ fun SandesiNavHost() {
                     onOpenSettings = { openTab(SETTINGS) },
                 )
             }
-            composable(PAYMENTS) {
-                PaymentsScreen(
-                    onAdd = { navController.navigate(ADD_PAYMENT) },
-                    onEdit = { id -> navController.navigate("payments/$id/edit") },
+            composable(BANKING) {
+                BankingScreen(
+                    onOpenAccount = { key -> navController.navigate("$ACCOUNT/${Uri.encode(key)}") },
+                    onAddPayment = { navController.navigate(ADD_PAYMENT) },
+                    onEditPayment = { id -> navController.navigate("payments/$id/edit") },
                 )
             }
+            composable(
+                route = "$ACCOUNT/{${AccountDetailViewModel.ARG_ACCOUNT_KEY}}",
+                arguments = listOf(navArgument(AccountDetailViewModel.ARG_ACCOUNT_KEY) { type = NavType.StringType }),
+            ) { AccountDetailScreen(onBack = { navController.popBackStack() }) }
             composable(SETTINGS) { SettingsScreen() }
             composable(ADD_PAYMENT) { AddPaymentScreen(onDone = { navController.popBackStack() }) }
             composable(

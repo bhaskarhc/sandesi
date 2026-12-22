@@ -18,6 +18,8 @@ class FakeTransactionRepository : TransactionRepository {
 
     override fun observeRecent(limit: Int): Flow<List<ParsedTransaction>> =
         MutableStateFlow(seen.values.toList().takeLast(limit))
+
+    override fun observeAll(): Flow<List<ParsedTransaction>> = MutableStateFlow(seen.values.toList().reversed())
 }
 
 class FakeScheduledPaymentRepository(initial: List<ScheduledPayment> = emptyList()) : ScheduledPaymentRepository {

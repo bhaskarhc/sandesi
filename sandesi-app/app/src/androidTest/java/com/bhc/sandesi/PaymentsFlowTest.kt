@@ -29,7 +29,7 @@ class PaymentsFlowTest : AppTestBase() {
 
     @Test
     fun emptyPaymentsShowFriendlyStateThenAddedPaymentAppears() {
-        openTab("payments")
+        openBills()
         waitForText("No payments yet")
 
         addPaymentThroughForm("Electricity bill", "3450")

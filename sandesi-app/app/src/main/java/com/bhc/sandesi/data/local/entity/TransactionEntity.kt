@@ -22,4 +22,9 @@ data class TransactionEntity(
     val reference: String?,
     val counterparty: String?,
     val occurredAtMillis: Long,
+    val bankName: String? = null,
+    val accountType: String? = null,
+    val accountLast4: String? = null,
+    val balancePaise: Long? = null,
+    val category: String? = null,
 )

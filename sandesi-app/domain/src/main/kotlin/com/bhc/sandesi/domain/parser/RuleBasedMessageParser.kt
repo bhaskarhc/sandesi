@@ -1,5 +1,6 @@
 package com.bhc.sandesi.domain.parser
 
+import com.bhc.sandesi.domain.banking.TransactionEnricher
 import com.bhc.sandesi.domain.model.ParsedTransaction
 import com.bhc.sandesi.domain.model.RawIncomingMessage
 import com.bhc.sandesi.domain.model.TransactionDirection
@@ -41,7 +42,7 @@ class RuleBasedMessageParser(ruleSet: ParserRuleSet) : MessageParser {
             val match = rule.body.find(text) ?: continue
             val amount = match.group("amount")?.let(AmountParser::toPaise) ?: continue
             val reference = match.group("reference") ?: fallbackReference?.find(text)?.group("reference")
-            return ParsedTransaction(
+            val parsed = ParsedTransaction(
                 sourceId = message.sourceId,
                 source = message.source,
                 direction = rule.direction,
@@ -50,6 +51,7 @@ class RuleBasedMessageParser(ruleSet: ParserRuleSet) : MessageParser {
                 counterparty = match.group("counterparty")?.trim(),
                 occurredAtMillis = message.receivedAtMillis,
             )
+            return TransactionEnricher.enrich(parsed, message, text)
         }
         return null
     }

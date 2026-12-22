@@ -7,9 +7,9 @@ turns payment messages from SMS and Gmail into reminders: a rent confirmation SM
 marks the matching reminder as paid. Everything is processed on the device.
 
 <p align="center">
-  <img src="docs/assets/screenshot-messages-light.png" width="240" alt="Messages tab, light theme">
-  <img src="docs/assets/screenshot-payments-light.png" width="240" alt="Payments tab, light theme">
-  <img src="docs/assets/screenshot-payments-dark.png" width="240" alt="Payments tab, dark theme">
+  <img src="docs/assets/messages-tabs-light.png" width="240" alt="Messages with four tabs">
+  <img src="docs/assets/banking-accounts-light.png" width="240" alt="Banking: Accounts">
+  <img src="docs/assets/banking-insights-light.png" width="240" alt="Banking: Insights">
 </p>
 
 The logo is a message bubble (the *sandesam*) with a saffron check (the payment completed), on the app's indigo gradient.
@@ -59,7 +59,7 @@ Release builds use the Free plan (5 pending payments, no Gmail/Calendar) until t
 
 1. Open Sandesi, tap **Set as default SMS app** and accept (this is what lets it see bank messages).
 2. Allow notifications. Allow exact alarms and disable battery optimisation if the Sync health card asks.
-3. Payments tab: add a payment, then send yourself a bank-style SMS (or wait for a real one) to watch it complete.
+3. Banking > Bills: add a payment, then send yourself a bank-style SMS (or wait for a real one) to watch it complete.
 4. Gmail and Calendar only work after you create the Google OAuth client with **your phone build's signing SHA-1**
    (see `docs/SETUP-GMAIL.md`). A debug APK built on another machine has a different SHA-1.
 
