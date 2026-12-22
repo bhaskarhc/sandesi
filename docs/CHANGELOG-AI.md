@@ -2,6 +2,13 @@
 
 Changes made by Copilot with explicit owner approval.
 
+## 2026-12-22 (messages tabs)
+
+- **What:** Messages screen now has 4 tabs (Personal default, Spam & promotions, Transactions, OTP) driven by a pure-Kotlin `MessageClassifier`; `SmsRepository` now exposes all messages and supports deleting (for clearing expired OTPs).
+- **Why:** Owner asked for an SMS Organizer style inbox.
+- **Files touched:** `domain/.../sms/*`, `SmsRepository`, `TelephonySmsRepository`, `ui/inbox/*`, `MessagesFlowTest`, docs.
+- **Revert:** `git revert` the commit.
+
 ## 2026-12-22 (later)
 
 - **What:** UI theme, logo/launcher icon, and a test suite (Compose component tests + Hilt end-to-end tests); optional release signing via Gradle properties; README build/test guide.

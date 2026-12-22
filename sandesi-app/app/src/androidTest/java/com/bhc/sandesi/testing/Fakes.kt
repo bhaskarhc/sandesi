@@ -2,13 +2,11 @@ package com.bhc.sandesi.testing
 
 import com.bhc.sandesi.domain.entitlement.EntitlementStore
 import com.bhc.sandesi.domain.entitlement.Plan
-import com.bhc.sandesi.domain.model.Conversation
 import com.bhc.sandesi.domain.model.ScheduledPayment
 import com.bhc.sandesi.domain.model.SmsDirection
 import com.bhc.sandesi.domain.model.SmsEntry
 import com.bhc.sandesi.domain.reminder.ReminderScheduler
 import com.bhc.sandesi.domain.repository.SmsRepository
-import com.bhc.sandesi.domain.sms.ConversationBuilder
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -25,10 +23,16 @@ class FakeSmsRepository @Inject constructor() : SmsRepository {
         messages.value = entries.toList()
     }
 
-    override fun observeConversations(): Flow<List<Conversation>> = messages.map { ConversationBuilder.build(it) }
+    override fun observeAllMessages(): Flow<List<SmsEntry>> = messages
 
     override fun observeThread(threadId: Long): Flow<List<SmsEntry>> =
         messages.map { list -> list.filter { it.threadId == threadId }.sortedBy { it.timestampMillis } }
+
+    override suspend fun deleteMessages(ids: List<Long>): Int {
+        val before = messages.value.size
+        messages.value = messages.value.filterNot { it.id in ids }
+        return before - messages.value.size
+    }
 
     override suspend fun send(address: String, body: String) {
         sent += address to body

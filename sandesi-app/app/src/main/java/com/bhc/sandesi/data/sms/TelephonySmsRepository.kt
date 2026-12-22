@@ -9,11 +9,9 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony
 import android.telephony.SmsManager
-import com.bhc.sandesi.domain.model.Conversation
 import com.bhc.sandesi.domain.model.SmsDirection
 import com.bhc.sandesi.domain.model.SmsEntry
 import com.bhc.sandesi.domain.repository.SmsRepository
-import com.bhc.sandesi.domain.sms.ConversationBuilder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -50,8 +48,16 @@ class TelephonySmsRepository @Inject constructor(
         awaitClose { resolver.unregisterContentObserver(observer) } // cleanup when the collector stops
     }
 
-    override fun observeConversations(): Flow<List<Conversation>> =
-        changes.map { ConversationBuilder.build(query(selection = null, args = null)) }.flowOn(Dispatchers.IO)
+    override fun observeAllMessages(): Flow<List<SmsEntry>> =
+        changes.map { query(selection = null, args = null) }.flowOn(Dispatchers.IO)
+
+    override suspend fun deleteMessages(ids: List<Long>): Int = withContext(Dispatchers.IO) {
+        try {
+            ids.sumOf { id -> resolver.delete(Uri.parse("content://sms/$id"), null, null) }
+        } catch (_: SecurityException) {
+            0 // only the default SMS app may delete messages
+        }
+    }
 
     override fun observeThread(threadId: Long): Flow<List<SmsEntry>> =
         changes.map {

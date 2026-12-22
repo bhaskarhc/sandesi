@@ -1,6 +1,5 @@
 package com.bhc.sandesi.domain.repository
 
-import com.bhc.sandesi.domain.model.Conversation
 import com.bhc.sandesi.domain.model.SmsEntry
 import kotlinx.coroutines.flow.Flow
 
@@ -9,8 +8,8 @@ import kotlinx.coroutines.flow.Flow
  * provider directly, and screens can be tested with a fake.
  */
 interface SmsRepository {
-    /** Inbox rows, newest first. Re-emits whenever the SMS database changes. */
-    fun observeConversations(): Flow<List<Conversation>>
+    /** Recent messages (newest first). The inbox tabs are built from this. Re-emits whenever the SMS database changes. */
+    fun observeAllMessages(): Flow<List<SmsEntry>>
 
     /** Messages of one thread, oldest first. Re-emits on change. */
     fun observeThread(threadId: Long): Flow<List<SmsEntry>>
@@ -19,4 +18,7 @@ interface SmsRepository {
     suspend fun send(address: String, body: String)
 
     suspend fun markThreadRead(threadId: Long)
+
+    /** Deletes messages by id. Returns how many were deleted (0 when Sandesi is not the default SMS app). */
+    suspend fun deleteMessages(ids: List<Long>): Int
 }
