@@ -1,0 +1,101 @@
+package com.bhc.sandesi.ui.payments
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+
+/** Form to schedule a payment, e.g. "House rent, 20000, monthly, starting 1 Jan". */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddPaymentScreen(onDone: () -> Unit, viewModel: AddPaymentViewModel = hiltViewModel()) {
+    var title by remember { mutableStateOf("") }
+    var amount by remember { mutableStateOf("") }
+    var upi by remember { mutableStateOf("") }
+    var monthly by remember { mutableStateOf(true) }
+    var dueDate by remember { mutableStateOf(LocalDate.now().plusDays(1)) }
+    var showDatePicker by remember { mutableStateOf(false) }
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(state) {
+        if (state is AddPaymentViewModel.State.Saved) onDone()
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Add payment") },
+                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Title (e.g. House rent)") }, singleLine = true)
+            OutlinedTextField(amount, { amount = it }, Modifier.fillMaxWidth(), label = { Text("Amount in rupees") }, singleLine = true)
+            OutlinedTextField(upi, { upi = it }, Modifier.fillMaxWidth(), label = { Text("Payee UPI id (optional)") }, singleLine = true)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Switch(checked = monthly, onCheckedChange = { monthly = it })
+                Text(if (monthly) "Repeats every month" else "One time")
+            }
+            OutlinedButton(onClick = { showDatePicker = true }) {
+                Text("Due: ${dueDate.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))} (reminder at 9:00 AM)")
+            }
+            (state as? AddPaymentViewModel.State.Invalid)?.let { Text(it.message, color = MaterialTheme.colorScheme.error) }
+            Button(onClick = { viewModel.save(title, amount, upi, monthly, dueDate) }, Modifier.fillMaxWidth()) { Text("Save") }
+        }
+    }
+
+    if (showDatePicker) {
+        val pickerState = rememberDatePickerState()
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    // The picker returns midnight UTC of the chosen day; read it back as a plain calendar date.
+                    pickerState.selectedDateMillis?.let { dueDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
+                    showDatePicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } },
+        ) { DatePicker(state = pickerState) }
+    }
+}

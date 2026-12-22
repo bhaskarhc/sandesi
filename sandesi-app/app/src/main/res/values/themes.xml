@@ -1,0 +1,4 @@
+<resources>
+    <!-- Window theme used before Compose draws. The real look lives in ui/theme/. -->
+    <style name="Theme.Sandesi" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

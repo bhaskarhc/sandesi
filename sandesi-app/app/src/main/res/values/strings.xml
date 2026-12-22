@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Sandesi</string>
+    <string name="widget_description">Bills that are overdue, due today or coming up, with a one-tap Paid button.</string>
+</resources>
