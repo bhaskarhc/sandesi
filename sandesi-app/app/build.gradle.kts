@@ -1,0 +1,95 @@
+// :app is the Android application module. It depends on :domain for business logic.
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose) // Compose compiler plugin (ships with Kotlin 2.x)
+    alias(libs.plugins.kotlin.serialization) // JSON support for the Gmail API models
+    alias(libs.plugins.ksp)            // code generator used by Room and Hilt
+    alias(libs.plugins.hilt)           // dependency injection
+}
+
+android {
+    namespace = "com.bhc.sandesi"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.bhc.sandesi"
+        minSdk = 29 // Android 10: first version with RoleManager for the default-SMS role
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+// Room writes its schema as JSON here on every build. Commit these files: they let us
+// write and test database migrations when the schema changes in future releases.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+dependencies {
+    implementation(project(":domain"))
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.activity.compose)
+
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.hilt.navigation.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.glance.appwidget) // Compose-style home-screen widgets
+
+    implementation(libs.retrofit)                       // HTTP client for the Gmail REST API
+    implementation(libs.retrofit.kotlinx.serialization) // JSON <-> Kotlin classes
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.play.services.auth)             // Google sign-in / OAuth consent for Gmail
+    implementation(libs.kotlinx.coroutines.play.services) // `await()` for Google Play Services tasks
+
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    implementation(libs.sqlcipher.android)       // encrypts the Room database file
+    implementation(libs.androidx.sqlite)
+    implementation(libs.androidx.datastore.preferences)
+
+    implementation(libs.androidx.work.runtime)   // background jobs (SMS processing, Gmail sync)
+    implementation(libs.androidx.hilt.work)      // lets Hilt inject dependencies into workers
+    ksp(libs.androidx.hilt.compiler)
+
+    testImplementation(libs.junit)
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+}
