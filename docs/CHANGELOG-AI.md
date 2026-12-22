@@ -2,6 +2,14 @@
 
 Changes made by Copilot with explicit owner approval.
 
+## 2026-12-22 (later)
+
+- **What:** UI theme, logo/launcher icon, and a test suite (Compose component tests + Hilt end-to-end tests); optional release signing via Gradle properties; README build/test guide.
+- **Why:** Owner asked for a rich Material 3 theme matching the phone's dark/light mode, a use-case-matched logo, and tests; one commit per task.
+- **Files touched:** `sandesi-app/app/src/main/**` (ui/, res/), `sandesi-app/app/src/androidTest/**`, `sandesi-app/app/build.gradle.kts`, `gradle/libs.versions.toml`, `README.md`, `docs/`.
+- **Also (device):** ran the instrumented suite on the owner's emulator (the test run uninstalls the app afterwards, which clears its data and its default-SMS role) and installed a debug-key-signed release build for a smoke test. Revert: reinstall / reset the emulator.
+- **Revert:** `git revert` the three commits.
+
 ## 2026-12-22
 
 - **What:** Created the project folder `sandesi/` (renamed from `payassist-android`, then `sandesha`),

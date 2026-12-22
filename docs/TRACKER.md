@@ -30,7 +30,7 @@ Rule: one task at a time, each with a test or verification. Details: [ARCHITECTU
 |---|---|---|---|---|
 | 17 | [x] | UI theme: "Indigo Ink + Saffron" Material 3 palette, light/dark, bottom navigation, hero card, status chips, avatars, gradient chat bubbles, edge-to-edge | 2026-12-22 | Emulator screenshots in light and dark (`docs/assets/`); `PaymentsOverviewTest`, `AvatarInitialTest` |
 | 18 | [x] | App logo and launcher icon (adaptive, themed monochrome, notification icon) | 2026-12-22 | Emulator: icon visible in launcher; adaptive + monochrome vectors, status-bar icon wired into notifications; `docs/assets/logo.svg` + 512 px Play icon |
-| 19 | [ ] | UI and functional tests (Compose UI tests + Hilt end-to-end flow tests) | | |
+| 19 | [x] | UI and functional tests (Compose UI tests + Hilt end-to-end flow tests) | 2026-12-22 | 121 tests, 0 failures: 74 domain unit + 11 app unit + 36 on-device (14 component UI tests incl. dark theme, 19 end-to-end flows, 3 encrypted-DB tests). Found and fixed a real accessibility gap (FAB had no accessible name). Signed R8 release build smoke-tested on the emulator |
 
 ## Phase 2
 

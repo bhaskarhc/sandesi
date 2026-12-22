@@ -44,6 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -95,6 +97,8 @@ fun PaymentsScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAdd,
+                // The label inside the FAB is hidden from accessibility services by Material, so name the button explicitly.
+                modifier = Modifier.semantics { contentDescription = "Add payment" },
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                 text = { Text("Add payment") },
             )

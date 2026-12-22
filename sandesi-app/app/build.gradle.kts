@@ -18,16 +18,31 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.bhc.sandesi.HiltTestRunner"
 
         // HTTPS URL of a hosted rules JSON (see docs/PLAY-COMPLIANCE.md). Empty = remote updates off.
         buildConfigField("String", "RULES_URL", "\"\"")
+    }
+
+    // Release signing is read from Gradle properties (e.g. ~/.gradle/gradle.properties), never from the repo.
+    // See README "Build an APK". Without them the release build is simply unsigned.
+    val releaseKeystore = providers.gradleProperty("SANDESI_KEYSTORE").orNull
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.gradleProperty("SANDESI_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("SANDESI_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("SANDESI_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -108,5 +123,13 @@ dependencies {
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    // Compose tests use Espresso to wait for idle; versions before 3.6 crash on the newest Android releases.
+    androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4) // Compose UI testing (finders, assertions, clicks)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)      // empty test Activity for isolated component tests
+    androidTestImplementation(libs.hilt.android.testing)             // swap real modules for fakes in tests
+    kspAndroidTest(libs.hilt.compiler)
 }

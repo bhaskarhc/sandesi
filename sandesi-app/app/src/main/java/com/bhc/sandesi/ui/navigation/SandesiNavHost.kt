@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -75,6 +76,7 @@ fun SandesiNavHost() {
                 NavigationBar {
                     Tab.entries.forEach { tab ->
                         NavigationBarItem(
+                            modifier = Modifier.testTag("tab_${tab.route}"), // lets UI tests find each tab reliably
                             selected = destination?.hierarchy?.any { it.route == tab.route } == true,
                             onClick = { openTab(tab.route) },
                             icon = { Icon(tab.icon, contentDescription = null) },
