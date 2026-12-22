@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "ignorePatterns": [
+    "(?i)\\botp\\b",
+    "(?i)one.time.password",
+    "(?i)will be debited",
+    "(?i)\\b(?:offer|cashback|win)\\b.*\\bt&c\\b"
+  ],
+  "referencePattern": "(?i)(?:utr|rrn|upi ref(?:erence)?(?: no)?|ref(?:erence)?(?: no)?)\\W{0,3}(?<reference>\\d{9,18})",
+  "rules": [
+    {
+      "id": "hdfc-upi-sent",
+      "senderPattern": "(?i)hdfc",
+      "direction": "DEBIT",
+      "bodyPattern": "(?i)sent Rs (?<amount>[\\d,]+(?:\\.\\d{1,2})?) from .*? to (?<counterparty>.+?) on \\d{1,2}/\\d{1,2}/\\d{2,4}\\s+ref\\s+(?<reference>\\d{9,18})"
+    },
+    {
+      "id": "sbi-upi-debit",
+      "senderPattern": "(?i)sbi",
+      "direction": "DEBIT",
+      "bodyPattern": "(?i)debited by (?<amount>[\\d,]+(?:\\.\\d{1,2})?).*?trf to (?<counterparty>.+?) ref ?no (?<reference>\\d{9,18})"
+    },
+    {
+      "id": "icici-debit",
+      "senderPattern": "(?i)icici",
+      "direction": "DEBIT",
+      "bodyPattern": "(?i)debited for Rs (?<amount>[\\d,]+(?:\\.\\d{1,2})?) on [\\w-]+;\\s*(?<counterparty>.+?) credited\\.?\\s*UPI:(?<reference>\\d{9,18})"
+    },
+    {
+      "id": "generic-debit-amount-first",
+      "direction": "DEBIT",
+      "bodyPattern": "(?i)Rs (?<amount>[\\d,]+(?:\\.\\d{1,2})?)\\s+(?:has been\\s+|was\\s+)?(?:debited|spent|paid|sent)"
+    },
+    {
+      "id": "generic-debit-verb-first",
+      "direction": "DEBIT",
+      "bodyPattern": "(?i)(?:debited|spent|paid|sent)\\D{0,40}?Rs (?<amount>[\\d,]+(?:\\.\\d{1,2})?)"
+    },
+    {
+      "id": "generic-credit-amount-first",
+      "direction": "CREDIT",
+      "bodyPattern": "(?i)Rs (?<amount>[\\d,]+(?:\\.\\d{1,2})?)\\s+(?:has been\\s+|was\\s+)?(?:credited|received)"
+    },
+    {
+      "id": "generic-credit-verb-first",
+      "direction": "CREDIT",
+      "bodyPattern": "(?i)(?:credited|received)\\D{0,40}?Rs (?<amount>[\\d,]+(?:\\.\\d{1,2})?)"
+    }
+  ]
+}
