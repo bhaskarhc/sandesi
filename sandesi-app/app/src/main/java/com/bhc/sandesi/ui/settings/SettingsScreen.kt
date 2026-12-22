@@ -1,5 +1,6 @@
 package com.bhc.sandesi.ui.settings
 
+import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,9 +31,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.bhc.sandesi.data.remote.google.GoogleService
+import com.bhc.sandesi.domain.entitlement.FREE_PENDING_PAYMENT_LIMIT
+import com.bhc.sandesi.domain.entitlement.Plan
 import com.bhc.sandesi.ui.health.SyncHealthSection
 
 /** Settings: Gmail and Google Calendar connections. Sync-health and battery guidance are added here in a later task. */
@@ -40,6 +44,8 @@ import com.bhc.sandesi.ui.health.SyncHealthSection
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val gmailConnected by viewModel.gmailConnected.collectAsState()
+    val plan by viewModel.plan.collectAsState()
+    val context = LocalContext.current
     val calendarConnected by viewModel.calendarConnected.collectAsState()
     val consent by viewModel.consent.collectAsState()
     val message by viewModel.message.collectAsState()
@@ -70,6 +76,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SyncHealthSection()
+            ProCard(plan = plan, onUpgrade = { (context as? Activity)?.let(viewModel::upgrade) })
             ServiceCard(
                 title = "Gmail",
                 connected = gmailConnected,
@@ -88,6 +95,22 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 onConnect = { viewModel.connect(GoogleService.CALENDAR) },
                 onDisconnect = { viewModel.disconnect(GoogleService.CALENDAR) },
             )
+        }
+    }
+}
+
+/** Shows the current plan and, on the free plan, the upgrade button. */
+@Composable
+private fun ProCard(plan: Plan, onUpgrade: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Sandesi Pro", style = MaterialTheme.typography.titleMedium)
+            if (plan == Plan.PRO) {
+                Text("You have Pro: unlimited payments, Gmail bill detection and Google Calendar sync.")
+            } else {
+                Text("Free plan: SMS tracking, reminders and the widget, up to $FREE_PENDING_PAYMENT_LIMIT pending payments. Pro unlocks unlimited payments, Gmail and Calendar.")
+                Button(onClick = onUpgrade) { Text("Upgrade to Pro") }
+            }
         }
     }
 }

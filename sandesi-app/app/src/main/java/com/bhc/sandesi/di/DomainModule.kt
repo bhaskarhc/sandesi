@@ -1,11 +1,13 @@
 package com.bhc.sandesi.di
 
+import android.content.Context
 import com.bhc.sandesi.domain.calendar.CalendarRemote
 import com.bhc.sandesi.domain.calendar.CalendarSync
 import com.bhc.sandesi.domain.matching.PaymentMatcher
 import com.bhc.sandesi.domain.parser.MessageParser
 import com.bhc.sandesi.domain.parser.ParserRuleLoader
 import com.bhc.sandesi.domain.parser.RuleBasedMessageParser
+import com.bhc.sandesi.domain.parser.RuleSetSelector
 import com.bhc.sandesi.domain.payment.PaymentLifecycleListener
 import com.bhc.sandesi.domain.reminder.ReminderScheduler
 import com.bhc.sandesi.domain.repository.ScheduledPaymentRepository
@@ -16,9 +18,11 @@ import com.bhc.sandesi.domain.usecase.DeletePaymentUseCase
 import com.bhc.sandesi.domain.usecase.ProcessIncomingMessageUseCase
 import com.bhc.sandesi.domain.usecase.SchedulePaymentUseCase
 import com.bhc.sandesi.domain.usecase.UpdatePaymentUseCase
+import com.bhc.sandesi.rules.rulesOverrideFile
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
@@ -31,10 +35,13 @@ import kotlinx.coroutines.flow.first
 @InstallIn(SingletonComponent::class)
 object DomainModule {
 
-    // Rules load once from the bundled JSON; Remote Config updates will replace this provider later.
+    // Rules load once at start from the bundled JSON, or from a newer downloaded file (see RemoteRulesWorker).
     @Provides
     @Singleton
-    fun provideMessageParser(): MessageParser = RuleBasedMessageParser(ParserRuleLoader.loadDefault())
+    fun provideMessageParser(@ApplicationContext context: Context): MessageParser {
+        val override = rulesOverrideFile(context).takeIf { it.exists() }?.readText()
+        return RuleBasedMessageParser(RuleSetSelector.choose(ParserRuleLoader.loadDefault(), override))
+    }
 
     @Provides
     fun providePaymentMatcher(): PaymentMatcher = PaymentMatcher()

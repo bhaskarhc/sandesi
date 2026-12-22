@@ -1,13 +1,19 @@
 package com.bhc.sandesi.ui.settings
 
 import android.app.PendingIntent
+import android.app.Activity
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bhc.sandesi.billing.PlayBillingManager
 import com.bhc.sandesi.data.remote.google.GoogleAuthResult
 import com.bhc.sandesi.data.remote.google.GoogleAuthorizer
 import com.bhc.sandesi.data.remote.google.GoogleService
 import com.bhc.sandesi.domain.calendar.CalendarSync
+import com.bhc.sandesi.domain.entitlement.EntitlementPolicy
+import com.bhc.sandesi.domain.entitlement.EntitlementStore
+import com.bhc.sandesi.domain.entitlement.Plan
+import com.bhc.sandesi.domain.entitlement.ProFeature
 import com.bhc.sandesi.domain.repository.SyncStateStore
 import com.bhc.sandesi.worker.GmailSyncScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -26,7 +33,14 @@ class SettingsViewModel @Inject constructor(
     private val authorizer: GoogleAuthorizer,
     private val scheduler: GmailSyncScheduler,
     private val calendarSync: CalendarSync,
+    private val entitlements: EntitlementStore,
+    private val billing: PlayBillingManager,
 ) : ViewModel() {
+
+    val plan: StateFlow<Plan> = entitlements.plan
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Plan.FREE)
+
+    fun upgrade(activity: Activity) = billing.launchUpgrade(activity) { _message.value = it }
 
     val gmailConnected: StateFlow<Boolean> = state.gmailConnected
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
@@ -46,6 +60,11 @@ class SettingsViewModel @Inject constructor(
 
     fun connect(service: GoogleService) {
         viewModelScope.launch {
+            val feature = if (service == GoogleService.GMAIL) ProFeature.GMAIL_SYNC else ProFeature.CALENDAR_SYNC
+            if (!EntitlementPolicy(entitlements.plan.first()).allows(feature)) {
+                _message.value = "${feature.label} is part of Sandesi Pro. Upgrade above to unlock it."
+                return@launch
+            }
             when (val result = authorizer.authorize(service)) {
                 is GoogleAuthResult.Token -> markConnected(service)
                 is GoogleAuthResult.NeedsConsent -> {

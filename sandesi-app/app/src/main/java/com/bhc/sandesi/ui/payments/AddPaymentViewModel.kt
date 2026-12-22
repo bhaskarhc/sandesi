@@ -3,6 +3,9 @@ package com.bhc.sandesi.ui.payments
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bhc.sandesi.domain.entitlement.EntitlementPolicy
+import com.bhc.sandesi.domain.entitlement.EntitlementStore
+import com.bhc.sandesi.domain.entitlement.FREE_PENDING_PAYMENT_LIMIT
 import com.bhc.sandesi.domain.model.Recurrence
 import com.bhc.sandesi.domain.model.ScheduledPayment
 import com.bhc.sandesi.domain.parser.AmountParser
@@ -18,6 +21,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Validates the payment form and hands valid input to the add or edit use case, depending on whether an id was passed. */
@@ -27,6 +31,7 @@ class AddPaymentViewModel @Inject constructor(
     private val payments: ScheduledPaymentRepository,
     private val schedulePayment: SchedulePaymentUseCase,
     private val updatePayment: UpdatePaymentUseCase,
+    private val entitlements: EntitlementStore,
     private val widgets: WidgetRefresher,
 ) : ViewModel() {
 
@@ -69,6 +74,12 @@ class AddPaymentViewModel @Inject constructor(
         val dueAtMillis = dueDate.atTime(LocalTime.of(9, 0)).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         viewModelScope.launch {
             if (editingId == null) {
+                // Free plan limit: checked here, where the pending count and the plan are both known.
+                val pendingCount = payments.getPending().size
+                if (!EntitlementPolicy(entitlements.plan.first()).canAddPayment(pendingCount)) {
+                    _state.value = State.Invalid("The free plan allows $FREE_PENDING_PAYMENT_LIMIT pending payments. Upgrade to Pro in Settings for unlimited.")
+                    return@launch
+                }
                 schedulePayment(title, amountPaise, recurrence, dueAtMillis, payeeUpi)
             } else {
                 updatePayment(editingId, title, amountPaise, recurrence, dueAtMillis, payeeUpi)

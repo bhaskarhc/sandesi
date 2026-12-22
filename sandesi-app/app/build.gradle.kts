@@ -19,6 +19,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // HTTPS URL of a hosted rules JSON (see docs/PLAY-COMPLIANCE.md). Empty = remote updates off.
+        buildConfigField("String", "RULES_URL", "\"\"")
     }
 
     buildTypes {
@@ -39,6 +42,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true // generates BuildConfig (DEBUG flag, RULES_URL)
     }
 
     testOptions {
@@ -84,6 +88,8 @@ dependencies {
     // Open-source MMS PDU parser (Apache-2.0). We use only its parser/persister classes, so its old
     // transitive HTTP stack is excluded; see proguard-rules.pro for the matching -dontwarn.
     implementation(libs.smsmms) { isTransitive = false }
+
+    implementation(libs.play.billing)                   // Google Play Billing (Pro upgrade)
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
