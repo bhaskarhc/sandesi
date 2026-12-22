@@ -3,6 +3,7 @@ package com.bhc.sandesi
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import com.bhc.sandesi.ui.navigation.SandesiNavHost
 import com.bhc.sandesi.ui.theme.SandesiTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -17,6 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge() // draw behind the system bars; the theme sets the right icon colours
         // setContent hands the screen over to Compose: everything inside is a @Composable function.
         setContent {
             SandesiTheme {

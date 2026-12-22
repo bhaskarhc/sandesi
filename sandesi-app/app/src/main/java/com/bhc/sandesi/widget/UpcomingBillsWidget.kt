@@ -72,7 +72,7 @@ private fun BillsContent(bills: List<WidgetBill>) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF1E1E1E)))
+            .background(ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF161A30)))
             .cornerRadius(16.dp)
             .padding(12.dp)
             .clickable(actionStartActivity(Intent(context, MainActivity::class.java))), // tapping the background opens the app
@@ -105,5 +105,5 @@ private fun BillRow(bill: WidgetBill) {
     }
 }
 
-// Dark text on light background and the reverse, chosen automatically by the system theme.
-private fun textColor() = ColorProvider(day = Color(0xFF1B1B1B), night = Color(0xFFEDEDED))
+// Dark text on light background and the reverse, chosen automatically by the system theme (palette: Indigo Ink).
+private fun textColor() = ColorProvider(day = Color(0xFF1B1A22), night = Color(0xFFEDEBF5))

@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -48,23 +50,25 @@ fun ComposeMessageScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("New message") },
-                navigationIcon = {
-                    IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
-                },
+                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
             )
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).imePadding(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            OutlinedTextField(recipient, { recipient = it }, Modifier.fillMaxWidth(), label = { Text("To") }, singleLine = true)
-            OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), label = { Text("Message") })
-            (state as? ComposeMessageViewModel.State.Failed)?.let { Text(it.reason, color = MaterialTheme.colorScheme.error) }
-            Button(onClick = { viewModel.send(recipient, body) }) { Text("Send") }
+            val shape = MaterialTheme.shapes.medium
+            OutlinedTextField(recipient, { recipient = it }, Modifier.fillMaxWidth(), shape = shape, label = { Text("To") }, singleLine = true)
+            OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), shape = shape, label = { Text("Message") }, minLines = 4)
+            (state as? ComposeMessageViewModel.State.Failed)?.let { Text(it.reason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+            Button(onClick = { viewModel.send(recipient, body) }, Modifier.fillMaxWidth().height(56.dp)) {
+                Text("Send", style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
 }

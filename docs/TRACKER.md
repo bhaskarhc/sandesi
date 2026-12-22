@@ -24,6 +24,14 @@ Rule: one task at a time, each with a test or verification. Details: [ARCHITECTU
 | 13 | [x] | MMS handling: WAP push receiver, download, PDU parser | 6 | 2026-12-22 | Uses open-source `android-smsmms` PduParser. 3 `MmsPdusTest` cases parse hand-built notification/retrieve-conf PDUs (text part kept, image ignored, garbage -> null) + 4 mapper tests; R8 release build OK. **Not verified end to end**: real MMS download needs a SIM with MMS data, the emulator has none |
 | 14 | [x] | Play compliance and billing: SMS declaration, Gmail OAuth verification, privacy policy, Play Billing, Remote Config rules, Crashlytics | 9 | 2026-12-22 | Code + 11 unit tests (entitlements, remote-rule selection, PII scrubber); debug and R8 release builds pass. Docs: `PRIVACY-POLICY.md`, `PLAY-COMPLIANCE.md`. **Needs you**: Play Console product `sandesi_pro` + declaration forms, hosted policy URL, optional `RULES_URL`, Firebase only if you want Crashlytics (local scrubbed crash log used instead) |
 
+## Polish (post Phase 1)
+
+| # | Status | Task | Done on | Verification |
+|---|---|---|---|---|
+| 17 | [x] | UI theme: "Indigo Ink + Saffron" Material 3 palette, light/dark, bottom navigation, hero card, status chips, avatars, gradient chat bubbles, edge-to-edge | 2026-12-22 | Emulator screenshots in light and dark (`docs/assets/`); `PaymentsOverviewTest`, `AvatarInitialTest` |
+| 18 | [ ] | App logo and launcher icon (adaptive, themed monochrome, notification icon) | | |
+| 19 | [ ] | UI and functional tests (Compose UI tests + Hilt end-to-end flow tests) | | |
+
 ## Phase 2
 
 | # | Status | Task | Depends on | Done on | Verification |
