@@ -6,6 +6,7 @@ import com.bhc.sandesi.domain.model.PaymentStatus
 import com.bhc.sandesi.domain.model.ScheduledPayment
 import com.bhc.sandesi.domain.repository.ScheduledPaymentRepository
 import com.bhc.sandesi.domain.usecase.CompletePaymentUseCase
+import com.bhc.sandesi.domain.usecase.DeletePaymentUseCase
 import com.bhc.sandesi.widget.WidgetRefresher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 class PaymentsViewModel @Inject constructor(
     repository: ScheduledPaymentRepository,
     private val completePayment: CompletePaymentUseCase,
+    private val deletePayment: DeletePaymentUseCase,
     private val widgets: WidgetRefresher,
 ) : ViewModel() {
 
@@ -30,6 +32,13 @@ class PaymentsViewModel @Inject constructor(
     fun markPaid(id: Long) {
         viewModelScope.launch {
             completePayment(id)
+            widgets.refresh()
+        }
+    }
+
+    fun delete(id: Long) {
+        viewModelScope.launch {
+            deletePayment(id)
             widgets.refresh()
         }
     }

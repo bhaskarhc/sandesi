@@ -2,6 +2,7 @@ package com.bhc.sandesi.domain.usecase
 
 import com.bhc.sandesi.domain.matching.RecurrenceCalculator
 import com.bhc.sandesi.domain.model.PaymentStatus
+import com.bhc.sandesi.domain.payment.PaymentLifecycleListener
 import com.bhc.sandesi.domain.reminder.ReminderScheduler
 import com.bhc.sandesi.domain.repository.ScheduledPaymentRepository
 import java.time.ZoneId
@@ -17,6 +18,7 @@ class CompletePaymentUseCase(
     private val payments: ScheduledPaymentRepository,
     private val reminders: ReminderScheduler,
     private val zone: ZoneId = ZoneId.systemDefault(),
+    private val listener: PaymentLifecycleListener = PaymentLifecycleListener.None,
 ) {
     suspend operator fun invoke(paymentId: Long) {
         val payment = payments.getById(paymentId) ?: return
@@ -24,10 +26,13 @@ class CompletePaymentUseCase(
 
         payments.updateStatus(paymentId, PaymentStatus.PAID)
         reminders.cancel(paymentId)
+        listener.onCompleted(payment.copy(status = PaymentStatus.PAID))
 
         val nextDue = RecurrenceCalculator.nextDue(payment.dueAtMillis, payment.recurrence, zone) ?: return
-        // id = 0 means "insert a new row".
-        val next = payment.copy(id = 0, dueAtMillis = nextDue, status = PaymentStatus.PENDING)
-        reminders.schedule(next.copy(id = payments.save(next)))
+        // id = 0 means "insert a new row". The next occurrence is a new calendar event, so drop the old event id.
+        val next = payment.copy(id = 0, dueAtMillis = nextDue, status = PaymentStatus.PENDING, calendarEventId = null)
+        val saved = next.copy(id = payments.save(next))
+        reminders.schedule(saved)
+        listener.onCreated(saved)
     }
 }

@@ -38,6 +38,10 @@ class FakeScheduledPaymentRepository(initial: List<ScheduledPayment> = emptyList
     override suspend fun updateStatus(id: Long, status: PaymentStatus) {
         rows.value = rows.value.map { if (it.id == id) it.copy(status = status) else it }
     }
+
+    override suspend fun delete(id: Long) {
+        rows.value = rows.value.filterNot { it.id == id }
+    }
 }
 
 /** Records scheduler calls so tests can assert "a reminder was armed/cancelled". */

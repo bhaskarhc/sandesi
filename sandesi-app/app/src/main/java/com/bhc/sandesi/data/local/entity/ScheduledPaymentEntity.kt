@@ -21,4 +21,6 @@ data class ScheduledPaymentEntity(
     val status: String,
     /** Added in DB version 2 (see Migrations). */
     val payeeUpi: String? = null,
+    /** Added in DB version 3: Google Calendar event id. */
+    val calendarEventId: String? = null,
 )

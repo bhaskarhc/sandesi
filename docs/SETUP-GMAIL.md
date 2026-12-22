@@ -8,9 +8,9 @@ Android apps are identified by package name + signing-key fingerprint.
 ## Steps
 
 1. Open <https://console.cloud.google.com/> and create a project (e.g. `sandesi-dev`).
-2. **APIs & Services > Library**: enable **Gmail API**.
+2. **APIs & Services > Library**: enable **Gmail API** and **Google Calendar API**.
 3. **APIs & Services > OAuth consent screen**: user type *External*, add yourself as a *Test user*,
-   add the scope `.../auth/gmail.readonly`.
+   add the scopes `.../auth/gmail.readonly` and `.../auth/calendar.events`.
 4. **APIs & Services > Credentials > Create credentials > OAuth client ID**:
    - Application type: **Android**
    - Package name: `com.bhc.sandesi`

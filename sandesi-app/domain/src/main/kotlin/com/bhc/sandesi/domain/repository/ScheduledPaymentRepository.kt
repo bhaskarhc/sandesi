@@ -22,4 +22,6 @@ interface ScheduledPaymentRepository {
     suspend fun save(payment: ScheduledPayment): Long
 
     suspend fun updateStatus(id: Long, status: PaymentStatus)
+
+    suspend fun delete(id: Long)
 }

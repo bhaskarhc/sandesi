@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.bhc.sandesi.data.remote.gmail.GmailNotAuthorizedException
+import com.bhc.sandesi.data.remote.google.GoogleNotAuthorizedException
 import com.bhc.sandesi.domain.gmail.GmailSyncUseCase
 import com.bhc.sandesi.domain.repository.SyncStateStore
 import com.bhc.sandesi.domain.usecase.ProcessResult
@@ -42,7 +42,7 @@ class GmailSyncWorker @AssistedInject constructor(
             }
             if (result.results.any { it is ProcessResult.AutoCompleted }) widgets.refresh()
             Result.success()
-        } catch (e: GmailNotAuthorizedException) {
+        } catch (e: GoogleNotAuthorizedException) {
             // Access was revoked or expired: flag it so Settings asks the user to reconnect.
             state.setGmailConnected(false)
             Result.failure()

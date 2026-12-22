@@ -25,6 +25,8 @@ private class FakeSyncState(initial: String? = null) : SyncStateStore {
     override val gmailConnected: Flow<Boolean> = MutableStateFlow(true)
     override suspend fun setGmailHistoryId(historyId: String?) { history.value = historyId }
     override suspend fun setGmailConnected(connected: Boolean) {}
+    override val calendarConnected: Flow<Boolean> = MutableStateFlow(false)
+    override suspend fun setCalendarConnected(connected: Boolean) {}
     val current get() = history.value
 }
 

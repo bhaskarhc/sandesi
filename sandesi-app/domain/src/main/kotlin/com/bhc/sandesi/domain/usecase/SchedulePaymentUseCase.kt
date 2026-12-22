@@ -2,6 +2,7 @@ package com.bhc.sandesi.domain.usecase
 
 import com.bhc.sandesi.domain.model.Recurrence
 import com.bhc.sandesi.domain.model.ScheduledPayment
+import com.bhc.sandesi.domain.payment.PaymentLifecycleListener
 import com.bhc.sandesi.domain.reminder.ReminderScheduler
 import com.bhc.sandesi.domain.repository.ScheduledPaymentRepository
 
@@ -9,6 +10,7 @@ import com.bhc.sandesi.domain.repository.ScheduledPaymentRepository
 class SchedulePaymentUseCase(
     private val payments: ScheduledPaymentRepository,
     private val reminders: ReminderScheduler,
+    private val listener: PaymentLifecycleListener = PaymentLifecycleListener.None,
 ) {
     /** Returns the new payment id. Throws [IllegalArgumentException] for invalid input (blank title, amount <= 0). */
     suspend operator fun invoke(
@@ -28,7 +30,9 @@ class SchedulePaymentUseCase(
             payeeUpi = payeeUpi?.trim()?.ifBlank { null }, // blank text means "no UPI id"
         )
         val id = payments.save(payment)
-        reminders.schedule(payment.copy(id = id))
+        val saved = payment.copy(id = id)
+        reminders.schedule(saved)
+        listener.onCreated(saved)
         return id
     }
 }

@@ -38,8 +38,16 @@ class DataStoreSyncStateStore @Inject constructor(
         context.syncDataStore.edit { it[GMAIL_CONNECTED] = connected }
     }
 
+    override val calendarConnected: Flow<Boolean> =
+        context.syncDataStore.data.map { it[CALENDAR_CONNECTED] ?: false }
+
+    override suspend fun setCalendarConnected(connected: Boolean) {
+        context.syncDataStore.edit { it[CALENDAR_CONNECTED] = connected }
+    }
+
     private companion object {
         val HISTORY_ID: Preferences.Key<String> = stringPreferencesKey("gmail_history_id")
         val GMAIL_CONNECTED: Preferences.Key<Boolean> = booleanPreferencesKey("gmail_connected")
+        val CALENDAR_CONNECTED: Preferences.Key<Boolean> = booleanPreferencesKey("calendar_connected")
     }
 }

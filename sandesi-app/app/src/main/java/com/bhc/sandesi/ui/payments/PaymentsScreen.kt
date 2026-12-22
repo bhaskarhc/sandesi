@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +36,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -53,12 +57,18 @@ import java.time.format.DateTimeFormatter
 
 private val dueFormat = DateTimeFormatter.ofPattern("dd MMM yyyy, h:mm a")
 
-/** List of scheduled payments with a "Mark paid" button on pending ones. */
+/** List of scheduled payments: mark paid, edit and delete. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaymentsScreen(onBack: () -> Unit, onAdd: () -> Unit, viewModel: PaymentsViewModel = hiltViewModel()) {
+fun PaymentsScreen(
+    onBack: () -> Unit,
+    onAdd: () -> Unit,
+    onEdit: (paymentId: Long) -> Unit,
+    viewModel: PaymentsViewModel = hiltViewModel(),
+) {
     val payments by viewModel.payments.collectAsState()
     val context = LocalContext.current
+    var pendingDelete by remember { mutableStateOf<ScheduledPayment?>(null) } // payment awaiting delete confirmation
 
     // Android 13+ needs the user's permission to show notifications: ask once when this screen opens.
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -97,12 +107,28 @@ fun PaymentsScreen(onBack: () -> Unit, onAdd: () -> Unit, viewModel: PaymentsVie
             } else {
                 LazyColumn {
                     items(payments, key = { it.id }) { payment ->
-                        PaymentRow(payment, onMarkPaid = { viewModel.markPaid(payment.id) })
+                        PaymentRow(
+                            payment,
+                            onMarkPaid = { viewModel.markPaid(payment.id) },
+                            onEdit = { onEdit(payment.id) },
+                            onDelete = { pendingDelete = payment },
+                        )
                         HorizontalDivider()
                     }
                 }
             }
         }
+    }
+
+    pendingDelete?.let { payment ->
+        ConfirmDeleteDialog(
+            payment,
+            onConfirm = {
+                viewModel.delete(payment.id)
+                pendingDelete = null
+            },
+            onDismiss = { pendingDelete = null },
+        )
     }
 }
 
@@ -117,19 +143,36 @@ private fun ExactAlarmCard(onAllow: () -> Unit) {
 }
 
 @Composable
-private fun PaymentRow(payment: ScheduledPayment, onMarkPaid: () -> Unit) {
+private fun PaymentRow(payment: ScheduledPayment, onMarkPaid: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val due = Instant.ofEpochMilli(payment.dueAtMillis).atZone(ZoneId.systemDefault()).format(dueFormat)
     val repeat = if (payment.recurrence is Recurrence.Monthly) " - monthly" else ""
-    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Column(Modifier.weight(1f)) {
-            Text(payment.title, fontWeight = FontWeight.Bold)
-            Text("${formatRupees(payment.amountPaise)}$repeat", style = MaterialTheme.typography.bodyMedium)
-            Text("Due $due", style = MaterialTheme.typography.labelMedium)
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f)) {
+                Text(payment.title, fontWeight = FontWeight.Bold)
+                Text("${formatRupees(payment.amountPaise)}$repeat", style = MaterialTheme.typography.bodyMedium)
+                Text("Due $due", style = MaterialTheme.typography.labelMedium)
+            }
+            if (payment.status == PaymentStatus.PENDING) {
+                Button(onClick = onMarkPaid) { Text("Mark paid") }
+            } else {
+                Text(payment.status.name, style = MaterialTheme.typography.labelLarge)
+            }
         }
-        if (payment.status == PaymentStatus.PENDING) {
-            Button(onClick = onMarkPaid) { Text("Mark paid") }
-        } else {
-            Text(payment.status.name, style = MaterialTheme.typography.labelLarge)
+        Row {
+            if (payment.status == PaymentStatus.PENDING) TextButton(onClick = onEdit) { Text("Edit") }
+            TextButton(onClick = onDelete) { Text("Delete") }
         }
     }
+}
+
+@Composable
+private fun ConfirmDeleteDialog(payment: ScheduledPayment, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete payment?") },
+        text = { Text("\"${payment.title}\" and its reminder will be removed. Its calendar event is deleted too if Calendar is connected.") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }

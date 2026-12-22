@@ -30,12 +30,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.bhc.sandesi.data.remote.google.GoogleService
 
-/** Settings: Gmail connection. Sync-health and battery guidance are added here in a later task. */
+/** Settings: Gmail and Google Calendar connections. Sync-health and battery guidance are added here in a later task. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
-    val connected by viewModel.gmailConnected.collectAsState()
+    val gmailConnected by viewModel.gmailConnected.collectAsState()
+    val calendarConnected by viewModel.calendarConnected.collectAsState()
     val consent by viewModel.consent.collectAsState()
     val message by viewModel.message.collectAsState()
     val snackbar = remember { SnackbarHostState() }
@@ -64,21 +66,48 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Gmail", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        if (connected) "Connected. Sandesi checks for bills and payment receipts about once an hour. " +
-                            "Email is read on this device only, with read-only access."
-                        else "Connect Gmail to detect bills and payment receipts from email. Read-only; nothing leaves your device.",
-                    )
-                    if (connected) {
-                        Button(onClick = viewModel::syncNow) { Text("Sync now") }
-                        OutlinedButton(onClick = viewModel::disconnectGmail) { Text("Disconnect") }
-                    } else {
-                        Button(onClick = viewModel::connectGmail) { Text("Connect Gmail") }
-                    }
-                }
+            ServiceCard(
+                title = "Gmail",
+                connected = gmailConnected,
+                connectedText = "Connected. Sandesi checks for bills and payment receipts about once an hour. " +
+                    "Email is read on this device only, with read-only access.",
+                disconnectedText = "Connect Gmail to detect bills and payment receipts from email. Read-only; nothing leaves your device.",
+                onConnect = { viewModel.connect(GoogleService.GMAIL) },
+                onDisconnect = { viewModel.disconnect(GoogleService.GMAIL) },
+                extraAction = "Sync now" to viewModel::syncGmailNow,
+            )
+            ServiceCard(
+                title = "Google Calendar",
+                connected = calendarConnected,
+                connectedText = "Connected. Your scheduled payments appear as calendar events and stay in sync when you edit, pay or delete them.",
+                disconnectedText = "Connect Google Calendar to see payment due dates in your calendar. Sandesi only manages events it created.",
+                onConnect = { viewModel.connect(GoogleService.CALENDAR) },
+                onDisconnect = { viewModel.disconnect(GoogleService.CALENDAR) },
+            )
+        }
+    }
+}
+
+/** One card per Google service: explanation plus Connect, or Disconnect (and an optional extra button) when linked. */
+@Composable
+private fun ServiceCard(
+    title: String,
+    connected: Boolean,
+    connectedText: String,
+    disconnectedText: String,
+    onConnect: () -> Unit,
+    onDisconnect: () -> Unit,
+    extraAction: Pair<String, () -> Unit>? = null,
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(if (connected) connectedText else disconnectedText)
+            if (connected) {
+                extraAction?.let { (label, action) -> Button(onClick = action) { Text(label) } }
+                OutlinedButton(onClick = onDisconnect) { Text("Disconnect") }
+            } else {
+                Button(onClick = onConnect) { Text("Connect $title") }
             }
         }
     }

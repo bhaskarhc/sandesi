@@ -25,4 +25,6 @@ class RoomScheduledPaymentRepository @Inject constructor(
     override suspend fun save(payment: ScheduledPayment): Long = dao.upsert(payment.toEntity())
 
     override suspend fun updateStatus(id: Long, status: PaymentStatus) = dao.updateStatus(id, status.name)
+
+    override suspend fun delete(id: Long) = dao.delete(id)
 }

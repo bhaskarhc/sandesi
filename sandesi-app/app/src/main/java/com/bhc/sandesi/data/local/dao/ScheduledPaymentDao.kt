@@ -27,4 +27,7 @@ interface ScheduledPaymentDao {
 
     @Query("UPDATE scheduled_payments SET status = :status WHERE id = :id")
     suspend fun updateStatus(id: Long, status: String)
+
+    @Query("DELETE FROM scheduled_payments WHERE id = :id")
+    suspend fun delete(id: Long)
 }

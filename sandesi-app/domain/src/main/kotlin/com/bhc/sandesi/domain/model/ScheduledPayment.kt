@@ -15,6 +15,8 @@ data class ScheduledPayment(
     val status: PaymentStatus = PaymentStatus.PENDING,
     /** Payee's UPI id (e.g. "landlord@okhdfc") so a notification can offer "Pay via UPI". Optional. */
     val payeeUpi: String? = null,
+    /** Id of the matching Google Calendar event, once synced. `null` = not in the calendar. */
+    val calendarEventId: String? = null,
 ) {
     init {
         require(amountPaise > 0) { "amountPaise must be positive, was $amountPaise" }

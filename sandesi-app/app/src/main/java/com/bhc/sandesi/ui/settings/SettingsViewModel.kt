@@ -4,8 +4,10 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bhc.sandesi.data.remote.gmail.GmailAuthResult
-import com.bhc.sandesi.data.remote.gmail.GmailAuthorizer
+import com.bhc.sandesi.data.remote.google.GoogleAuthResult
+import com.bhc.sandesi.data.remote.google.GoogleAuthorizer
+import com.bhc.sandesi.data.remote.google.GoogleService
+import com.bhc.sandesi.domain.calendar.CalendarSync
 import com.bhc.sandesi.domain.repository.SyncStateStore
 import com.bhc.sandesi.worker.GmailSyncScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,16 +19,23 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** State and actions for Settings: connect/disconnect Gmail and trigger a sync. */
+/** State and actions for Settings: connect/disconnect Gmail and Google Calendar, trigger a Gmail sync. */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val state: SyncStateStore,
-    private val authorizer: GmailAuthorizer,
+    private val authorizer: GoogleAuthorizer,
     private val scheduler: GmailSyncScheduler,
+    private val calendarSync: CalendarSync,
 ) : ViewModel() {
 
     val gmailConnected: StateFlow<Boolean> = state.gmailConnected
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    val calendarConnected: StateFlow<Boolean> = state.calendarConnected
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    // Which service the consent screen currently on display belongs to.
+    private var consentFor: GoogleService? = null
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
@@ -35,41 +44,61 @@ class SettingsViewModel @Inject constructor(
     private val _consent = MutableStateFlow<PendingIntent?>(null)
     val consent: StateFlow<PendingIntent?> = _consent.asStateFlow()
 
-    fun connectGmail() {
+    fun connect(service: GoogleService) {
         viewModelScope.launch {
-            when (val result = authorizer.authorize()) {
-                is GmailAuthResult.Token -> markConnected()
-                is GmailAuthResult.NeedsConsent -> _consent.value = result.pendingIntent
-                is GmailAuthResult.Failed -> _message.value = "Could not connect Gmail: ${result.reason}"
+            when (val result = authorizer.authorize(service)) {
+                is GoogleAuthResult.Token -> markConnected(service)
+                is GoogleAuthResult.NeedsConsent -> {
+                    consentFor = service
+                    _consent.value = result.pendingIntent
+                }
+                is GoogleAuthResult.Failed -> _message.value = "Could not connect ${service.label}: ${result.reason}"
             }
         }
     }
 
     /** Called with the result of the consent screen. */
     fun onConsentResult(data: Intent?) {
+        val service = consentFor
+        consentFor = null
         _consent.value = null
+        if (service == null) return
         viewModelScope.launch {
-            if (authorizer.tokenFromConsentResult(data) != null) markConnected() else _message.value = "Gmail access was not granted."
+            if (authorizer.tokenFromConsentResult(data) != null) markConnected(service) else _message.value = "${service.label} access was not granted."
         }
     }
 
-    fun disconnectGmail() {
+    fun disconnect(service: GoogleService) {
         viewModelScope.launch {
-            scheduler.cancelAll()
-            state.setGmailConnected(false)
-            state.setGmailHistoryId(null) // next connect starts with a fresh 7-day search
+            when (service) {
+                GoogleService.GMAIL -> {
+                    scheduler.cancelAll()
+                    state.setGmailConnected(false)
+                    state.setGmailHistoryId(null) // next connect starts with a fresh 7-day search
+                }
+                // Events already created stay in the calendar; we simply stop syncing.
+                GoogleService.CALENDAR -> state.setCalendarConnected(false)
+            }
         }
     }
 
-    fun syncNow() = scheduler.syncNow()
+    fun syncGmailNow() = scheduler.syncNow()
 
     fun messageShown() {
         _message.value = null
     }
 
-    private suspend fun markConnected() {
-        state.setGmailConnected(true)
-        scheduler.enablePeriodic()
-        scheduler.syncNow()
+    private suspend fun markConnected(service: GoogleService) {
+        when (service) {
+            GoogleService.GMAIL -> {
+                state.setGmailConnected(true)
+                scheduler.enablePeriodic()
+                scheduler.syncNow()
+            }
+            GoogleService.CALENDAR -> {
+                state.setCalendarConnected(true)
+                calendarSync.backfill() // put already-scheduled payments into the calendar
+            }
+        }
     }
 }

@@ -20,6 +20,7 @@ private const val COMPOSE = "compose"
 private const val THREAD = "thread"
 private const val PAYMENTS = "payments"
 private const val ADD_PAYMENT = "payments/new"
+private const val EDIT_PAYMENT = "payments/{paymentId}/edit"
 private const val SETTINGS = "settings"
 
 /**
@@ -44,9 +45,19 @@ fun SandesiNavHost() {
             SettingsScreen(onBack = { navController.popBackStack() })
         }
         composable(PAYMENTS) {
-            PaymentsScreen(onBack = { navController.popBackStack() }, onAdd = { navController.navigate(ADD_PAYMENT) })
+            PaymentsScreen(
+                onBack = { navController.popBackStack() },
+                onAdd = { navController.navigate(ADD_PAYMENT) },
+                onEdit = { id -> navController.navigate("payments/$id/edit") },
+            )
         }
         composable(ADD_PAYMENT) {
+            AddPaymentScreen(onDone = { navController.popBackStack() })
+        }
+        composable(
+            route = EDIT_PAYMENT,
+            arguments = listOf(navArgument("paymentId") { type = NavType.LongType }),
+        ) {
             AddPaymentScreen(onDone = { navController.popBackStack() })
         }
         composable(

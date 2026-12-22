@@ -36,8 +36,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.bhc.sandesi.domain.model.Recurrence
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
@@ -52,6 +55,18 @@ fun AddPaymentScreen(onDone: () -> Unit, viewModel: AddPaymentViewModel = hiltVi
     var dueDate by remember { mutableStateOf(LocalDate.now().plusDays(1)) }
     var showDatePicker by remember { mutableStateOf(false) }
     val state by viewModel.state.collectAsState()
+    val initial by viewModel.initial.collectAsState()
+
+    // When editing, copy the loaded payment into the form fields (once it has loaded).
+    LaunchedEffect(initial) {
+        initial?.let {
+            title = it.title
+            amount = BigDecimal(it.amountPaise).movePointLeft(2).toPlainString()
+            upi = it.payeeUpi.orEmpty()
+            monthly = it.recurrence is Recurrence.Monthly
+            dueDate = Instant.ofEpochMilli(it.dueAtMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+        }
+    }
 
     LaunchedEffect(state) {
         if (state is AddPaymentViewModel.State.Saved) onDone()
@@ -60,7 +75,7 @@ fun AddPaymentScreen(onDone: () -> Unit, viewModel: AddPaymentViewModel = hiltVi
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Add payment") },
+                title = { Text(if (viewModel.editingId == null) "Add payment" else "Edit payment") },
                 navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },

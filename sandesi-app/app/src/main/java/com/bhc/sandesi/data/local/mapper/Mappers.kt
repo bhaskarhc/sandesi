@@ -24,7 +24,7 @@ fun ScheduledPayment.toEntity(): ScheduledPaymentEntity {
         Recurrence.Once -> RECURRENCE_ONCE to null
         is Recurrence.Monthly -> RECURRENCE_MONTHLY to r.dayOfMonth
     }
-    return ScheduledPaymentEntity(id, title, amountPaise, type, day, dueAtMillis, status.name, payeeUpi)
+    return ScheduledPaymentEntity(id, title, amountPaise, type, day, dueAtMillis, status.name, payeeUpi, calendarEventId)
 }
 
 fun ScheduledPaymentEntity.toDomain(): ScheduledPayment {
@@ -32,7 +32,7 @@ fun ScheduledPaymentEntity.toDomain(): ScheduledPayment {
         RECURRENCE_MONTHLY -> Recurrence.Monthly(requireNotNull(recurrenceDay) { "MONTHLY row without day" })
         else -> Recurrence.Once
     }
-    return ScheduledPayment(id, title, amountPaise, recurrence, dueAtMillis, PaymentStatus.valueOf(status), payeeUpi)
+    return ScheduledPayment(id, title, amountPaise, recurrence, dueAtMillis, PaymentStatus.valueOf(status), payeeUpi, calendarEventId)
 }
 
 fun ParsedTransaction.toEntity(fingerprint: String) = TransactionEntity(

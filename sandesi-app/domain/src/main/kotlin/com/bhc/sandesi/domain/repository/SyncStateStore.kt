@@ -13,4 +13,9 @@ interface SyncStateStore {
     val gmailConnected: Flow<Boolean>
 
     suspend fun setGmailConnected(connected: Boolean)
+
+    /** Whether the user has granted Google Calendar access (payments are then mirrored as events). */
+    val calendarConnected: Flow<Boolean>
+
+    suspend fun setCalendarConnected(connected: Boolean)
 }
