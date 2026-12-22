@@ -31,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.bhc.sandesi.domain.model.Conversation
 import com.bhc.sandesi.ui.common.formatRelativeTime
 import com.bhc.sandesi.ui.home.DefaultSmsBanner
+import com.bhc.sandesi.ui.health.SyncHealthBanner
 
 /** The main screen: default-app banner on top, then one row per conversation. */
 @OptIn(ExperimentalMaterial3Api::class) // TopAppBar is still marked experimental in Material 3
@@ -60,6 +61,7 @@ fun InboxScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             DefaultSmsBanner()
+            SyncHealthBanner(onFix = onOpenSettings)
             if (conversations.isEmpty()) {
                 Text("No messages yet.", Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge)
             } else {
